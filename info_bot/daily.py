@@ -35,6 +35,16 @@ DISC_MKT = '정보 제공용 영상이며 투자 권유가 아닙니다. 투자 
 DISC_STK = '특정 종목의 매수·매도를 권하는 영상이 아닙니다. 투자 판단과 책임은 본인에게 있습니다.'
 
 
+
+def shock(nm, r6):
+    """2026.11.27 충격 훅: 쇼츠 첫 1초(화면 제목·첫 문장·유튜브 제목)를 숫자 중심 결론형으로 — '지금 어디쯤?' 대신"""
+    if r6 is None: return f'{nm}\n주가 점검', f'{nm}, 지금 주가는 어디쯤일까요?', f'{nm} 주가, 숫자로 보면 지금 어디쯤?'
+    a = abs(r6)
+    if r6 <= -30: return f'{nm}\n반년 만에 {a:.0f}% 증발', f'{nm} 주가가 반년 만에 {int(a)}% 넘게 사라졌습니다. 바닥은 어디일까요?', f'반년 만에 {a:.0f}% 증발… {nm} 주가, 바닥은 어디?'
+    if r6 <= -10: return f'{nm}\n6개월 {r6:+.1f}%', f'{nm}, 6개월 동안 {a:.1f}% 빠졌습니다. 지금이 바닥일까요?', f'{nm} 6개월 {r6:+.1f}%… 지금이 바닥일까? 숫자로 보면'
+    if r6 >= 20: return f'{nm}\n6개월 {r6:+.1f}% 급등', f'{nm}, 6개월 만에 {a:.1f}% 올랐습니다. 아직 더 갈 수 있을까요?', f'{nm} 6개월 {r6:+.1f}% 급등… 아직 더 갈까? 숫자로 보면'
+    return f'{nm}\n6개월 {r6:+.1f}%', f'{nm}, 6개월 수익률 {r6:+.1f}%. 숫자로 보면 지금 어디쯤일까요?', f'{nm} 6개월 {r6:+.1f}%, 숫자로 보면 지금 어디쯤?'
+
 def sh(*cmd, check=True):
     print('  >', ' '.join(str(c) for c in cmd), flush=True); return subprocess.run([str(c) for c in cmd], cwd=ROOT, check=check)
 
@@ -232,8 +242,8 @@ def write_stock(R, idx, last_code=None):
     hi52 = num(info.get('highPriceOf52Weeks', max(closes))); lo52 = num(info.get('lowPriceOf52Weeks', min(closes)))
     from_hi = (last / hi52 - 1) * 100 if hi52 else None
     ser = closes[-126:]; ma_all = [None if i < 19 else sum(closes[i - 19:i + 1]) / 20 for i in range(len(closes))]; ma = ma_all[-126:]
-    sc = [dict(type='hook', icon='search', kicker=f'종목 분석 · {date} 종가 기준', title=f'{nm}\n지금 어디쯤?', sub=(about + ' 회사') if about else '숫자로만 보는 1분 점검',
-               say=(f'{nm}, {about} 회사죠. ' if about else f'{nm}, ') + '지금 주가는 어디쯤일까요?'),
+    sc = [dict(type='hook', icon='search', kicker=f'종목 분석 · {date} 종가 기준', title=shock(nm, r6)[0], sub=(about + ' 회사') if about else '숫자로만 보는 1분 점검',
+               say=shock(nm, r6)[1] + (f' {about} 회사입니다.' if about else '')),
           dict(type='stat', label=f'{date} 종가', value=f'{last:,.0f}원', change=pct(b['ratio']) if same_day else None,
                sub=f"52주 최고 {hi52:,.0f}원 · 최저 {lo52:,.0f}원",
                say=f'{date} 종가는 {won_say(last)}' + (f', 하루 동안 {pct_say(b["ratio"])} {updown_say(b["ratio"])}습니다.' if same_day else '입니다.') + (f' 52주 최고가보다 {pct_say(abs(from_hi), 0)} 낮은 가격이에요.' if from_hi is not None and from_hi < -.5 else ' 52주 최고가 근처예요.')),
@@ -266,9 +276,9 @@ def write_stock(R, idx, last_code=None):
     tick = [f"{nm} {last:,.0f} {arrow_s(b['ratio'])}{abs(b['ratio']):.2f}%"] + [f"{n} {arrow_s(r)}{abs(r):.2f}%" for n, r in peers] + [f"52주 최고 {hi52:,.0f}", f"52주 최저 {lo52:,.0f}"] + \
            ([f"시총 {info['marketValue']}"] if info.get('marketValue') else [])
     return dict(category='stock', date=TODAY.strftime('%Y.%m.%d'), name=f'stock_{code}_{TODAY:%Y%m%d}', rate='+14%', disclaimer=DISC_STK, stock=code, ticker=tick,
-                thumb_title=f'{nm}\n지금 어디쯤?', thumb_big=f'6개월 {pct(r6, 1)}' if r6 is not None else None,
+                thumb_title=shock(nm, r6)[0], thumb_big=f'6개월 {pct(r6, 1)}' if r6 is not None else None,
                 source_line=f'데이터: 네이버 증권 ({date} 종가 기준)', scenes=sc, sources=[f'네이버 증권 {nm} https://m.stock.naver.com/domestic/stock/{code}/total'],
-                yt=dict(title=f'{nm} 주가, 지금 어디쯤? 6개월 {pct(r6, 1)} | 종목 분석', desc=f'{nm}의 최근 주가 흐름, 기간별 수익률, 같은 업종 비교, 외국인·기관 수급, 가치 지표를 숫자로만 정리했습니다. ({date} 종가 기준)',
+                yt=dict(title=shock(nm, r6)[2], desc=f'{nm}의 최근 주가 흐름, 기간별 수익률, 같은 업종 비교, 외국인·기관 수급, 가치 지표를 숫자로만 정리했습니다. ({date} 종가 기준)',
                         tags=[nm, f'{nm} 주가', f'{nm} 주식', '종목 분석', '주식', '주가', '코스피', '주식 공부', '재테크', '쇼츠']))
 
 
@@ -378,8 +388,8 @@ def write_usstock(R, idx=0, last_code=None, code=None):
     w = closes[-252:]; hi52, lo52 = max(w), min(w); from_hi = (last / hi52 - 1) * 100
     f = fx(); krw = last * f['close'] if f else None
     ser = closes[-126:]; ma_all = [None if i < 19 else sum(closes[i - 19:i + 1]) / 20 for i in range(len(closes))]; ma = ma_all[-126:]; d0 = h[-126][0]
-    sc = [dict(type='hook', icon='search', kicker=f'미국 주식 · 현지 {md} 종가', title=f'{nm}\n지금 어디쯤?', sub=f'{about} 회사' if about else '숫자로 보는 1분 점검',
-               headline=f'{nm}({sym}) 주가 점검', panel=sym, say=(f'{nm}, {about} 회사죠. ' if about else f'{nm}, ') + '지금 주가는 어디쯤일까요?'),
+    sc = [dict(type='hook', icon='search', kicker=f'미국 주식 · 현지 {md} 종가', title=shock(nm, r6)[0], sub=f'{about} 회사' if about else '숫자로 보는 1분 점검',
+               headline=f'{nm}({sym}) 주가 점검', panel=sym, say=shock(nm, r6)[1] + (f' {about} 회사입니다.' if about else '')),
           dict(type='stat', label=f'현지 {md} 종가', value=f'${last:,.2f}', change=pct(b['ratio']), sub=(f'1주 약 {won_say(round(krw, -2))} · ' if krw else '') + f'1년 최고 ${hi52:,.2f}',
                headline=f'종가 ${last:,.2f} ({pct(b["ratio"])})', panel='종가',
                say=f'종가는 {usd_say(last)}, 하루 동안 {pct_say(b["ratio"])} {updown_say(b["ratio"])}습니다.' + (f' 우리 돈으로 1주에 약 {won_say(round(krw, -4))}이에요.' if krw else '') +
@@ -404,9 +414,9 @@ def write_usstock(R, idx=0, last_code=None, code=None):
            ([f"USD/KRW {f['close']:,.1f}"] if f else [])
     return dict(category='stock', date=TODAY.strftime('%Y.%m.%d'), name=f'usstock_{sym}_{TODAY:%Y%m%d}', rate='+12%', disclaimer=DISC_US, stock=code, ticker=tick,
                 header='미국 주식 분석', header_tag='해외', anchor_role='세상의 모든 이야기 · 미국 주식',
-                thumb_title=f'{nm}\n지금 어디쯤?', thumb_big=f'6개월 {pct(r6, 1)}' if r6 is not None else pct(b['ratio']),
+                thumb_title=shock(nm, r6)[0], thumb_big=f'6개월 {pct(r6, 1)}' if r6 is not None else pct(b['ratio']),
                 source_line=f'데이터: 네이버 증권 해외 시세 (현지 {d[5:7]}.{d[8:]} 종가)', scenes=sc, sources=[f'네이버 증권 {nm} https://m.stock.naver.com/worldstock/stock/{code}/total'],
-                yt=dict(title=f'{nm}({sym}) 주가, 지금 어디쯤? 6개월 {pct(r6, 1)} | 미국 주식 1분 분석', desc=f'{nm}({sym})의 최근 주가 흐름, 기간별 수익률, 같은 업종 비교를 숫자로만 정리했습니다. (현지 {md} 종가 기준)',
+                yt=dict(title=shock(f'{nm}({sym})', r6)[2], desc=f'{nm}({sym})의 최근 주가 흐름, 기간별 수익률, 같은 업종 비교를 숫자로만 정리했습니다. (현지 {md} 종가 기준)',
                         tags=[nm, f'{nm} 주가', sym, '미국주식', '해외주식', '나스닥', '주식 공부', '종목 분석', '재테크', '쇼츠']))
 
 
