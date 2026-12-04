@@ -735,7 +735,7 @@ SUB_TEXT = {'sports': '매일 1분 스포츠·연예 정리', 'issue': '매일 �
 SUB_BLOCK = ("🔔 구독하면 매일 아침 7시·오후 5시, 돈·생활에 바로 쓰는 뉴스를 1분으로 정리해 드려요\n"
              "👉 https://www.youtube.com/channel/UCD5Gs9LjsVi-42bzH9ZwzXA?sub_confirmation=1\n\n"
              "📺 같이 보면 좋은 채널\n"
-             "· 이상한 이야기 귀담 (실화 괴담·미스터리) https://www.youtube.com/@귀담스토리\n"
+             "· 이상한 이야기 귀담 (실화 괴담·미스터리) https://www.youtube.com/@귀담스토리?sub_confirmation=1\n"
              "· Dreamcore Sleep (잠 오는 음악) https://www.youtube.com/@Moonsleep-g1c\n\n")
 
 
