@@ -1,5 +1,19 @@
 [
  {
+  "cat": "stock",
+  "name": "stock_035720_20261211",
+  "title": "카카오 6개월 -19.5%… 지금이 바닥일까? 숫자로 보면",
+  "desc": "카카오의 최근 주가 흐름, 기간별 수익률, 같은 업종 비교, 외국인·기관 수급, 가치 지표를 숫자로만 정리했습니다. (12월 11일 종가 기준)\n\n📌 출처\n- 네이버 증권 카카오 https://m.stock.naver.com/domestic/stock/035720/total\n\n⚠️ 특정 종목의 매수·매도를 권하는 영상이 아닙니다. 투자 판단과 책임은 본인에게 있습니다.\n\n🔔 구독하면 매일 아침 7시·오후 5시, 돈·생활에 바로 쓰는 뉴스를 1분으로 정리해 드려요\n👉 https://www.youtube.com/channel/UCD5Gs9LjsVi-42bzH9ZwzXA?sub_confirmation=1\n\n📺 같이 보면 좋은 채널\n· 이상한 이야기 귀담 (실화 괴담·미스터리) https://www.youtube.com/@귀담스토리?sub_confirmation=1\n· Dreamcore Sleep (잠 오는 음악) https://www.youtube.com/@Moonsleep-g1c\n\n이 영상의 음성은 AI 음성(Microsoft 신경망 음성)이며, 화면과 배경음악은 채널이 직접 프로그램으로 만들었습니다.\n\n#카카오 #카카오주가 #카카오주식 #종목분석 #주식 #주가 #코스피 #주식공부",
+  "tags": "카카오, 카카오 주가, 카카오 주식, 종목 분석, 주식, 주가, 코스피, 주식 공부, 재테크, 쇼츠",
+  "date": "2026-12-11",
+  "sec": 56.0,
+  "mb": 9.6,
+  "url": "https://github.com/yunsub2002/yscominformation/releases/download/info-20261211-204136/stock_035720_20261211.mp4",
+  "thumb": "thumbs/stock_035720_20261211_thumb.jpg",
+  "thumb_url": "https://github.com/yunsub2002/yscominformation/releases/download/info-20261211-204136/stock_035720_20261211_thumb.jpg",
+  "stock": "035720"
+ },
+ {
   "cat": "market",
   "name": "market_20261211",
   "title": "코스피 -5.36% 급락 | 12월 11일 1분 시황",
